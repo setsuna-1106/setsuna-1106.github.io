@@ -14,17 +14,18 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/github-avatar.jpg">
   <link rel="preload" href="assets/fonts/notebook-hand.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=28">
+  <link rel="stylesheet" href="assets/css/site.css?v=29">
+  <link rel="stylesheet" href="assets/css/editorial.css?v=29">
   <script>try { const t = localStorage.getItem('setsuna-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (_) {}</script>
   <script defer src="assets/vendor/lucide.min.js"></script>
   <script defer src="assets/vendor/numeric.min.js"></script>
   <script defer src="assets/js/data.js?v=28"></script>
   <script defer src="assets/js/runtime.js?v=16"></script>
   <script defer src="assets/js/physics.js?v=16"></script>
-  <script defer src="assets/js/app.js?v=28"></script>
-  <script defer src="assets/js/notebook.js?v=24"></script>
-  <script defer src="assets/js/hero.js?v=23"></script>
-  <script defer src="assets/js/lab.js?v=16"></script>
+  <script defer src="assets/js/app.js?v=29"></script>
+  <script defer src="assets/js/notebook.js?v=29"></script>
+  <script defer src="assets/js/hero.js?v=29"></script>
+  <script defer src="assets/js/lab.js?v=29"></script>
   <script defer src="assets/js/folio.js?v=24"></script>
 </head>
 <body>
@@ -58,15 +59,25 @@
   </div><span class="reading-progress" id="reading-progress" aria-hidden="true"></span></header>
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <canvas id="hero-canvas" aria-hidden="true"></canvas>
-      <div class="hero-inner wrap"><div class="hero-copy">
-        <p class="eyebrow">南京大学 · 物理系 <span class="notebook-id">NOTEBOOK / 1106</span></p>
-        <h1 id="hero-title">告文<span class="name-period">.</span><span class="latin-name">Setsuna</span></h1>
+      <div class="hero-inner wrap">
+        <div class="folio-masthead"><span>THE OPEN NOTEBOOK</span><span>物理 · 代码 · 开放记录</span><span>VOL. 01 / SETSUNA</span></div>
+        <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 南京大学 · 物理系本科生</p>
+        <h1 id="hero-title"><span class="chinese-name">告文<span class="name-period">.</span></span><span class="latin-name">Setsuna</span></h1>
         <p class="hero-subtitle">在物理与代码之间，<br>留下<span class="red-underline">可以复现的思考</span>。</p>
         <p class="hero-intro">我用 C / C++ 和 Python 做数值实验，目前在光量子芯片课题组学习薄膜铌酸锂芯片的光子源设计。</p>
         <p class="margin-note">先写下假设，再让实验回答。</p>
-        <div class="hero-actions"><a class="button primary" href="#work">浏览项目 <i data-lucide="arrow-down-right"></i></a><a class="text-link" href="ai4physics/">进入 AI×Physics <i data-lucide="arrow-up-right"></i></a><a class="text-link" href="https://github.com/setsuna-1106">GitHub <i data-lucide="arrow-up-right"></i></a></div>
-      </div><div class="hero-plot-label"><span class="plot-cross">+</span><span class="plot-caption">FIG. 01 / WAVE SUPERPOSITION<br><b>移动光标，改变相位差。</b></span><label class="phase-control" for="hero-phase"><span>Δφ</span><input id="hero-phase" type="range" min="0" max="6.28" step="0.1" value="0.8" aria-label="波形相位差"></label><button class="icon-button" id="hero-play" type="button" title="暂停波场" aria-label="暂停波场"><i data-lucide="pause"></i></button></div><div class="hero-bottom"><span>PHYSICS / CODE / OPEN NOTES</span><span>持续学习，持续构建 <span class="status-dot"></span></span></div></div>
+        <div class="hero-actions"><a class="button primary" href="#work">浏览项目 <i data-lucide="arrow-down-right"></i></a><a class="text-link" href="#lab">做一个小实验 <i data-lucide="arrow-up-right"></i></a></div>
+      </div>
+      <figure class="wave-sheet" aria-labelledby="wave-title">
+        <div class="sheet-meta"><span>FIG. 01</span><span>SUPERPOSITION / 波的叠加</span><span class="sheet-amp" id="wave-amplitude" aria-live="polite">|Σ| = 1.84A</span></div>
+        <div class="sheet-title"><h2 id="wave-title">一加一，可以等于零。</h2><span class="sheet-equation" aria-hidden="true">ψ = ψ₁ + ψ₂</span></div>
+        <canvas id="hero-canvas" role="img" aria-label="两列等振幅、同频同向波与它们的合成波；调整相位差可观察相长和相消干涉"></canvas>
+        <div class="wave-controls"><label class="phase-control" for="hero-phase"><span>相位差 Δφ</span><input id="hero-phase" type="range" min="0" max="6.283185307179586" step="any" value="0.8" aria-label="波形相位差"><output id="phase-value" for="hero-phase">0.25π</output></label><button class="icon-button" id="hero-play" type="button" title="暂停波场" aria-label="暂停波场"><i data-lucide="pause"></i></button></div>
+        <div class="phase-presets" role="group" aria-label="相位预设"><button type="button" data-phase="0" aria-pressed="false">同相 · 0</button><button type="button" data-phase="1.5707963267948966" aria-pressed="false">正交 · π/2</button><button type="button" data-phase="3.141592653589793" aria-pressed="false">反相 · π</button><span>拖动滑块，观察合成波 ↗</span></div>
+        <figcaption id="wave-observation">同频、同向、等振幅；相位决定叠加结果。</figcaption>
+      </figure>
+      <div class="hero-bottom"><span>PHYSICS / CODE / OPEN NOTES</span><a href="#work">向下翻阅 <span aria-hidden="true">↓</span></a></div></div>
     </section>
     <nav class="folio-index wrap" aria-label="页面目录">
       <a href="#work"><span>01 / SELECTED WORK</span><strong>项目档案</strong><i aria-hidden="true">↘</i></a>
@@ -76,20 +87,26 @@
     </nav>
     <section class="recent-section wrap" id="recent" aria-labelledby="recent-title">
       <div class="recent-heading">
-        <h2 id="recent-title">近期工作</h2>
-        <time datetime="2026-11-24">更新于 2026.11.24</time>
+        <div>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> CURRENT FOCUS / 科研与开发近况</p>
+          <h2 id="recent-title">近期工作</h2>
+        </div>
+        <time class="recent-stamp" datetime="2026-11-24">更新于 2026.11.24</time>
       </div>
       <div class="recent-grid">
         <article class="recent-entry">
+          <div class="recent-meta"><span>01</span><span>集成量子光子学</span></div>
           <h3>铌酸锂芯片光子源</h3>
           <p>正在学习薄膜铌酸锂（TFLN）芯片上的光子对产生，同时准备 AI for Quantum Computing 组会报告，整理器件逆向设计、量子态与编码设计、实验闭环调整三个案例。</p>
         </article>
         <article class="recent-entry">
+          <div class="recent-meta"><span>02</span><span>科学计算</span></div>
           <h3>三维静电场求解</h3>
           <p>已在本地完成长方体解析对照和有限平行板算例，用细网格检查特定模型和区域内电势与电场的数值稳定性。</p>
           <a class="text-link" href="https://github.com/setsuna-1106/electrostatic-bvp">公开的二维实现 <i data-lucide="arrow-up-right"></i></a>
         </article>
         <article class="recent-entry">
+          <div class="recent-meta"><span>03</span><span>科研工具</span></div>
           <h3>科研工作台</h3>
           <p>做了一款本地 macOS 应用，在同一处查看研究项目、任务看板、Zotero 文献和 Markdown 记录。</p>
           <a class="text-link" href="https://github.com/setsuna-1106/sr">公开的命令行工具 sr <i data-lucide="arrow-up-right"></i></a>
@@ -101,11 +118,11 @@
       <div class="section-heading"><h2 id="work-title">从问题出发，<span class="muted">用代码作答。</span></h2><p>计算物理、建模仿真、论文解读与科研工具。</p></div>
       <div class="project-toolbar"><div class="filters" role="group" aria-label="项目分类"><button class="filter is-active" type="button" data-filter="all" aria-pressed="true">全部</button><button class="filter" type="button" data-filter="physics" aria-pressed="false">物理与计算</button><button class="filter" type="button" data-filter="modeling" aria-pressed="false">建模仿真</button><button class="filter" type="button" data-filter="tools" aria-pressed="false">学习与科研工具</button></div><span class="result-count" id="result-count" aria-live="polite"></span></div>
       <div class="project-atlas">
-        <aside class="project-stage" aria-hidden="true">
+        <aside class="project-stage" aria-label="当前聚焦项目示意图">
           <div class="stage-heading"><span id="stage-range"></span><span id="stage-category"></span></div>
-          <div class="stage-art" id="stage-art"></div>
+          <div class="stage-art" id="stage-art" aria-hidden="true"></div>
           <div class="stage-caption"><span id="stage-number"></span><strong id="stage-title"></strong><p id="stage-subtitle"></p></div>
-          <div class="stage-foot"><span>SETSUNA / SELECTED WORK</span><span id="stage-language"></span></div>
+          <div class="stage-foot"><span class="stage-lang" id="stage-language"></span><a class="stage-link" id="stage-link" href="https://github.com/setsuna-1106">查看仓库 <span aria-hidden="true">↗</span></a></div>
         </aside>
         <nav class="project-index" id="project-grid" aria-label="项目索引"></nav>
       </div><noscript><p><a href="https://github.com/setsuna-1106?tab=repositories">在 GitHub 查看全部项目</a></p></noscript>
@@ -113,6 +130,7 @@
     <section class="lab-section section" id="lab" aria-labelledby="lab-title"><div class="wrap">
       <div class="section-top"><p class="eyebrow"><span class="section-number">02</span> THE PHYSICS PLAYGROUND</p><a class="text-link" href="https://github.com/setsuna-1106/c4phy">计算物理仓库 <i data-lucide="arrow-up-right"></i></a></div>
       <div class="section-heading"><h2 id="lab-title">让方程，<span class="muted">动起来。</span></h2><p id="model-caption">阻尼振子 / Damped harmonic oscillator</p></div>
+      <p class="experiment-prompt" id="experiment-prompt">试一试：把阻尼调到零，观察能量是否保持不变。</p>
       <div class="model-tabs" role="tablist" aria-label="物理模型">
         <button id="tab-oscillator" role="tab" aria-controls="experiment-panel" aria-selected="true" data-model="oscillator" type="button"><i data-lucide="activity"></i><span>阻尼振子</span><small>01</small></button>
         <button id="tab-wave" role="tab" aria-controls="experiment-panel" aria-selected="false" tabindex="-1" data-model="wave" type="button"><i data-lucide="waves"></i><span>波的干涉</span><small>02</small></button>
@@ -135,14 +153,15 @@
       </div>
       <div class="notebook-pagination" hidden><button id="note-prev" type="button" aria-controls="notebook-pages">← 前一页</button><span id="note-page" role="status" aria-live="polite">01 / 03</span><button id="note-next" type="button" aria-controls="notebook-pages">后一页 →</button></div>
     </section>
-    <section class="about-section section" id="about" aria-labelledby="about-title"><div class="wrap about-layout">
+    <section class="about-section section" id="about" aria-labelledby="about-title"><div class="wrap">
+      <div class="section-top"><p class="eyebrow"><span class="section-number">04</span> BEHIND THE CODE</p><a class="text-link" href="https://github.com/setsuna-1106">GitHub 主页 <i data-lucide="arrow-up-right"></i></a></div>
+      <div class="about-layout">
       <div class="about-copy">
-        <p class="eyebrow"><span class="section-number">04</span> BEHIND THE CODE</p>
         <div class="identity"><img src="assets/github-avatar.jpg" alt="告文的 GitHub 头像" width="80" height="80" loading="lazy"><div><h2 id="about-title">你好，我是告文。</h2><span>南京大学 · 物理系本科生</span></div></div>
         <p>我的兴趣在科学计算与集成量子光子学。做数值实验时，我会记录模型假设、解析对照和误差，让之后的自己也能复查结果。</p>
         <p>我也写 AI×Physics 中文解读，并做整理学习日志、论文和项目记录的本地工具。</p>
-        <div class="interest-list"><span>计算物理</span><span>集成量子光子学</span><span>C / C++ / Python</span></div>
-        <a class="text-link" href="mailto:zhang.haomin1106@gmail.com">联系我 <i data-lucide="arrow-up-right"></i></a>
+        <div class="interest-list"><span>计算物理</span><span>集成量子光子学</span><span>C / C++ / Python</span><span>AI×Physics</span></div>
+        <div class="about-links"><a class="text-link" href="mailto:zhang.haomin1106@gmail.com">邮件联系 <i data-lucide="arrow-up-right"></i></a><a class="text-link" href="ai4physics/">AI×Physics 阅读页 <i data-lucide="arrow-up-right"></i></a></div>
       </div>
       <div class="activity">
         <div class="activity-heading"><h3>最近的仓库更新</h3><button class="icon-button" id="refresh-github" type="button" aria-label="刷新 GitHub 数据" title="刷新 GitHub 数据"><i data-lucide="refresh-cw"></i></button></div>
@@ -150,8 +169,8 @@
         <div id="activity-list"></div>
         <div class="github-stats"><span><strong id="repo-count"></strong> 公开仓库</span><span><strong id="star-count"></strong> Stars</span><a href="https://github.com/setsuna-1106">@setsuna-1106 <i data-lucide="arrow-up-right"></i></a></div>
       </div>
-    </div></section>
-    <section class="contact-section wrap"><p class="eyebrow">KEEP IN TOUCH</p><div class="contact-line"><h2>下一次思考，<br>也许从一次交流开始。</h2><a class="contact-arrow" href="mailto:zhang.haomin1106@gmail.com" aria-label="发送邮件给告文" title="发送邮件给告文"><i data-lucide="arrow-up-right"></i></a></div><a class="email-link" href="mailto:zhang.haomin1106@gmail.com">zhang.haomin1106@gmail.com</a></section>
+    </div></div></section>
+    <section class="contact-section wrap"><p class="eyebrow">KEEP IN TOUCH</p><div class="contact-line"><h2>下一次思考，<br>也许从一次交流开始。</h2><a class="contact-arrow" href="mailto:zhang.haomin1106@gmail.com" aria-label="发送邮件给告文" title="发送邮件给告文"><i data-lucide="arrow-up-right"></i></a></div><div class="contact-email-row"><a class="email-link" href="mailto:zhang.haomin1106@gmail.com">zhang.haomin1106@gmail.com</a><button class="copy-email" id="copy-email" type="button" data-email="zhang.haomin1106@gmail.com" aria-label="复制邮箱地址">复制邮箱</button></div></section>
   </main>
   <footer class="site-footer wrap"><span>© <span id="year">2026</span> <span class="signature">告文 / Setsuna</span></span><span>保持好奇，留下记录。</span><div><a href="https://github.com/setsuna-1106/c4phy/tree/main/project">实验源码 <i data-lucide="arrow-up-right"></i></a><a href="#top" aria-label="返回顶部" title="返回顶部"><i data-lucide="arrow-up"></i></a></div></footer>
   <dialog id="image-dialog" aria-labelledby="image-caption"><div class="dialog-toolbar"><p id="image-caption"></p><button class="icon-button" id="close-dialog" type="button" aria-label="关闭图片" title="关闭图片"><i data-lucide="x"></i></button></div><img id="dialog-image" alt=""></dialog>

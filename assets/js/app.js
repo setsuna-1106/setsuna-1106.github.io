@@ -19,6 +19,15 @@ const categoryLabels = {
   modeling: ["建模仿真", "MODELING / SIMULATION"],
   tools: ["学习与科研工具", "TOOLS / WORKFLOW"]
 };
+const languageColors = {
+  Python: "#3572A5",
+  C: "#555555",
+  "C++": "#f34b7d",
+  TypeScript: "#3178c6",
+  TeX: "#3D6117",
+  CSS: "#563d7c"
+};
+const langColor = (lang) => languageColors[lang] || "var(--accent)";
 // Each project receives a small, source-native diagram instead of a stock thumbnail.
 const projectDiagrams = {
   "electrostatic-bvp": `<path class="diagram-guide" d="M73 53H427V264H73Z"/><path class="diagram-ink" d="M154 111H346M154 210H346"/><path class="diagram-accent" d="M185 111V210M228 111V210M272 111V210M315 111V210M154 111C92 130 92 191 154 210M346 111C408 130 408 191 346 210"/><text x="103" y="88">φ = 0</text><text x="224" y="151">∇²φ = 0</text>`,
@@ -50,7 +59,11 @@ function selectProject(project) {
   $("#stage-title").textContent = project.title;
   $("#stage-subtitle").textContent = project.subtitle;
   $("#stage-category").textContent = categoryLabels[project.category][1];
-  $("#stage-language").textContent = project.language;
+  const stageLang = $("#stage-language");
+  stageLang.textContent = project.language;
+  stageLang.style.setProperty("--lang-color", langColor(project.language));
+  const stageLink = $("#stage-link");
+  if (stageLink) stageLink.href = repoURL(project.name);
   $$(".project-entry").forEach(entry => entry.classList.toggle("is-active", entry.dataset.project === project.name));
   if (!Site.motion.matches) {
     const art = $("#stage-art svg");
@@ -58,30 +71,72 @@ function selectProject(project) {
   }
 }
 
+const projectIndex = $("#project-grid");
+let hoveredEntry = null;
+let readingFrame = 0;
+function updateReadingFocus() {
+  readingFrame = 0;
+  const headerBottom = Math.max(0, $(".site-header").getBoundingClientRect().bottom);
+  const visible = [...projectIndex.querySelectorAll(".project-entry")].filter(entry => {
+    const rect = entry.getBoundingClientRect();
+    return rect.bottom > headerBottom + 12 && rect.top < innerHeight - 24;
+  });
+  projectIndex.classList.toggle("is-reading", visible.length > 0);
+  if (!visible.length) return;
+
+  const focused = projectIndex.contains(document.activeElement) ? document.activeElement.closest(".project-entry") : null;
+  const focusLine = headerBottom + (innerHeight - headerBottom) * .43;
+  const nearest = visible.reduce((best, entry) => {
+    const rect = entry.getBoundingClientRect();
+    const distance = Math.abs((rect.top + rect.bottom) / 2 - focusLine);
+    return !best || distance < best.distance ? { entry, distance } : best;
+  }, null).entry;
+  const current = focused || (hoveredEntry?.isConnected ? hoveredEntry : null) || nearest;
+  selectProject(data.projects.find(project => project.name === current.dataset.project));
+}
+function scheduleReadingFocus() {
+  if (!readingFrame) readingFrame = requestAnimationFrame(updateReadingFocus);
+}
+
 function renderProjects(category = "all") {
   const projects = data.projects.filter((p) => category === "all" || p.category === category);
-  $("#project-grid").innerHTML = projects.map(p => {
+  hoveredEntry = null;
+  projectIndex.innerHTML = projects.map(p => {
     const number = String(data.projects.indexOf(p) + 1).padStart(2, "0");
-    return `<a class="project-entry" href="${repoURL(p.name)}" data-project="${escapeHTML(p.name)}"><span class="entry-number" aria-hidden="true">${number}</span><span class="entry-copy"><span class="entry-type">${categoryLabels[p.category][0]} / ${escapeHTML(p.language)}</span><strong class="entry-title">${escapeHTML(p.title)}</strong><span class="entry-subtitle">${escapeHTML(p.subtitle)}</span><span class="entry-description">${escapeHTML(p.description)}</span><span class="entry-tags">${p.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join("")}</span></span><span class="entry-art" aria-hidden="true">${diagram(p.name)}</span><span class="entry-arrow" aria-hidden="true">↗</span></a>`;
+    return `<a class="project-entry" href="${repoURL(p.name)}" data-project="${escapeHTML(p.name)}" style="--lang-color:${langColor(p.language)}"><span class="entry-number" aria-hidden="true">${number}</span><span class="entry-copy"><span class="entry-type">${categoryLabels[p.category][0]} / ${escapeHTML(p.language)}</span><strong class="entry-title">${escapeHTML(p.title)}</strong><span class="entry-subtitle">${escapeHTML(p.subtitle)}</span><span class="entry-description">${escapeHTML(p.description)}</span><span class="entry-tags">${p.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join("")}</span></span><span class="entry-art" aria-hidden="true">${diagram(p.name)}</span><span class="entry-arrow" aria-hidden="true">↗</span></a>`;
   }).join("");
   $("#result-count").textContent = `${projects.length} 个项目`;
   $("#stage-range").textContent = `INDEX / ${String(projects.length).padStart(2, "0")} ENTRIES`;
   $(".project-stage").dataset.project = "";
   selectProject(projects[0]);
   document.dispatchEvent(new Event("projectsrendered"));
+  scheduleReadingFocus();
 }
-$("#project-grid").addEventListener("pointerover", event => {
-  const entry = event.target.closest(".project-entry");
-  if (entry) selectProject(data.projects.find(project => project.name === entry.dataset.project));
+projectIndex.addEventListener("pointerover", event => {
+  if (event.pointerType === "touch") return;
+  hoveredEntry = event.target.closest(".project-entry");
+  scheduleReadingFocus();
 });
-$("#project-grid").addEventListener("focusin", event => {
-  const entry = event.target.closest(".project-entry");
-  if (entry) selectProject(data.projects.find(project => project.name === entry.dataset.project));
+projectIndex.addEventListener("pointerleave", () => {
+  hoveredEntry = null;
+  scheduleReadingFocus();
 });
-$$('[data-filter]').forEach((button) => button.addEventListener("click", () => {
-  $$('[data-filter]').forEach((b) => { const selected = b === button; b.classList.toggle("is-active", selected); b.setAttribute("aria-pressed", selected); });
-  renderProjects(button.dataset.filter);
-}));
+projectIndex.addEventListener("focusin", scheduleReadingFocus);
+projectIndex.addEventListener("focusout", scheduleReadingFocus);
+window.addEventListener("scroll", () => { hoveredEntry = null; scheduleReadingFocus(); }, { passive: true });
+window.addEventListener("resize", scheduleReadingFocus, { passive: true });
+$$('[data-filter]').forEach((button) => {
+  const cat = button.dataset.filter;
+  const count = cat === "all" ? data.projects.length : data.projects.filter((p) => p.category === cat).length;
+  const badge = document.createElement("span");
+  badge.className = "filter-count";
+  badge.textContent = String(count);
+  button.append(badge);
+  button.addEventListener("click", () => {
+    $$('[data-filter]').forEach((b) => { const selected = b === button; b.classList.toggle("is-active", selected); b.setAttribute("aria-pressed", selected); });
+    renderProjects(cat);
+  });
+});
 
 let repositories = data.repositories;
 let sourceLabel = `GitHub 快照 · ${data.snapshotDate}`;
@@ -101,6 +156,7 @@ function validRepositories(value) {
 async function refreshGithub() {
   const button = $("#refresh-github");
   button.disabled = true;
+  button.classList.add("is-loading");
   $("#sync-status").textContent = "正在读取 GitHub…";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
@@ -124,7 +180,7 @@ async function refreshGithub() {
     renderActivity();
   } catch (_) {
     $("#sync-status").textContent = `暂时无法连接 · ${sourceLabel}`;
-  } finally { clearTimeout(timeout); button.disabled = false; }
+  } finally { clearTimeout(timeout); button.disabled = false; button.classList.remove("is-loading"); }
 }
 try {
   const cache = JSON.parse(localStorage.getItem("setsuna-repositories-v1"));
@@ -211,6 +267,31 @@ function updateNav() {
   navScheduled = false;
 }
 window.addEventListener("scroll", () => { if (!navScheduled) { navScheduled = true; requestAnimationFrame(updateNav); } }, { passive: true });
+const copyBtn = $("#copy-email");
+if (copyBtn) {
+  let copyTimer = 0;
+  copyBtn.addEventListener("click", async () => {
+    const email = copyBtn.dataset.email || "zhang.haomin1106@gmail.com";
+    let ok = false;
+    try {
+      await navigator.clipboard?.writeText(email);
+      ok = true;
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = email;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    copyBtn.textContent = ok ? "已复制 ✓" : "请手动复制";
+    copyBtn.classList.toggle("is-copied", ok);
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { copyBtn.textContent = "复制邮箱"; copyBtn.classList.remove("is-copied"); }, 2200);
+  });
+}
+
 $("#year").textContent = new Date().getFullYear();
 renderProjects(); renderActivity(); syncThemeButton(); updateNav();
 })();

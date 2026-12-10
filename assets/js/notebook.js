@@ -83,9 +83,24 @@ window.Notebook = (() => {
     Notebook.handwriting(formula);
     Notebook.handwriting(remark);
   });
+  const dotsWrap = document.createElement('div');
+  dotsWrap.className = 'note-dots';
+  dotsWrap.setAttribute('aria-hidden', 'true');
+  const dotButtons = notes.map((_, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'note-dot';
+    btn.tabIndex = -1;
+    btn.addEventListener('click', () => show(i));
+    dotsWrap.append(btn);
+    return btn;
+  });
+  $('#note-page').after(dotsWrap);
+
   function show(index) {
     page=Math.max(0,Math.min(notes.length-1,index));
     notes.forEach((note,i)=>{ note.hidden=i!==page; });
+    dotButtons.forEach((btn, i) => btn.classList.toggle('is-active', i === page));
     $('#note-page').textContent=`${String(page+1).padStart(2,'0')} / ${String(notes.length).padStart(2,'0')}`;
     $('#note-prev').disabled=page===0; $('#note-next').disabled=page===notes.length-1;
     Notebook.turn(notes[page]);
